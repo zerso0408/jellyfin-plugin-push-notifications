@@ -1,0 +1,12 @@
+{
+  "category": "Notifications",
+  "guid": "a7c3e9f2-5b1d-4e8a-9c6f-2d4b8e1f7a35",
+  "name": "Push Notifications",
+  "description": "Push notifications via Streamyfin and JellyTV for new episodes of series you watch and for your Seerr requests.",
+  "owner": "zerso0408",
+  "overview": "New-episode and Seerr-request notifications for Streamyfin and JellyTV.",
+  "targetAbi": "12.0.0.0",
+  "framework": "net10.0",
+  "version": "2.2.1.0",
+  "changelog": "Sends each Expo project (Streamyfin, JellyMax) in its own request, so a person with both apps gets the notification on every device."
+}

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <title>Push Notifications</title>
+</head>
+<body>
+<div id="PushNotificationsConfigPage"
+     data-role="page"
+     class="page type-interior pluginConfigurationPage">
+    <style>
+        #PushNotificationsConfigPage .pn-status { padding: .7em 1em; border-radius: .3em; background: rgba(128,128,128,.12); margin-bottom: 1em; line-height: 1.6; }
+        #PushNotificationsConfigPage .pn-ok { color: #52b54b; }
+        #PushNotificationsConfigPage .pn-warn { color: #ff9800; }
+        #PushNotificationsConfigPage .pn-tabs { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0 1.5em; }
+        #PushNotificationsConfigPage .pn-tab { padding: .6em 1.2em; border-radius: .3em; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; cursor: pointer; font: inherit; }
+        #PushNotificationsConfigPage .pn-tab.active { background: #00a4dc; border-color: #00a4dc; color: #fff; }
+        #PushNotificationsConfigPage .pn-panel[hidden] { display: none; }
+        #PushNotificationsConfigPage .pn-box { border: 1px solid rgba(128,128,128,.35); border-radius: .4em; padding: 1em; margin: 0 0 1.5em; }
+        #PushNotificationsConfigPage .pn-row { display: flex; flex-wrap: wrap; gap: .8em; align-items: flex-end; }
+        #PushNotificationsConfigPage .pn-row > .inputContainer, #PushNotificationsConfigPage .pn-row > .selectContainer { flex: 1 1 14em; margin-bottom: 0; min-width: 0; }
+        #PushNotificationsConfigPage .pn-users label { display: block; margin: .3em 0; }
+        #PushNotificationsConfigPage .pn-muted { opacity: .7; font-size: .9em; }
+        #PushNotificationsConfigPage table { width: 100%; border-collapse: collapse; margin-top: 1em; font-size: .9em; }
+        #PushNotificationsConfigPage th, #PushNotificationsConfigPage td { text-align: left; padding: .4em .5em; border-bottom: 1px solid rgba(128,128,128,.25); vertical-align: top; }
+        #PushNotificationsConfigPage .pn-table-wrap { overflow-x: auto; }
+        #PushNotificationsConfigPage .pn-kind { display: inline-block; padding: .1em .6em; border-radius: 1em; font-size: .8em; background: rgba(128,128,128,.25); white-space: nowrap; }
+        #PushNotificationsConfigPage .pn-kind.Episode { background: #00a4dc; color: #fff; }
+        #PushNotificationsConfigPage .pn-kind.Request { background: #8e44ad; color: #fff; }
+        #PushNotificationsConfigPage .pn-kind.RequestApproved { background: #27ae60; color: #fff; }
+        #PushNotificationsConfigPage .pn-kind.RequestDeclined { background: #c0392b; color: #fff; }
+        #PushNotificationsConfigPage .pn-kind.NewRequest { background: #d35400; color: #fff; }
+        #PushNotificationsConfigPage .pn-kind.Watchlist { background: #2c3e50; color: #fff; }
+        #PushNotificationsConfigPage .pn-actions { display: flex; flex-wrap: wrap; gap: .5em; margin-top: .8em; }
+        #PushNotificationsConfigPage .pn-nowrap { white-space: nowrap; }
+    </style>
+
+    <div class="content-primary">
+        <form id="PushNotificationsConfigForm">
+            <h2 class="sectionTitle">Push Notifications</h2>
+            <div id="PnStatus" class="pn-status">Status wird geladen…</div>
+
+            <div class="pn-tabs" role="tablist">
+                <button type="button" class="pn-tab active" data-tab="general">Allgemein</button>
+                <button type="button" class="pn-tab" data-tab="episodes">Neue Folgen</button>
+                <button type="button" class="pn-tab" data-tab="seerr">Seerr-Anfragen</button>
+                <button type="button" class="pn-tab" data-tab="history">Verlauf</button>
+                <button type="button" class="pn-tab" data-tab="test">Testen</button>
+            </div>
+
+            <!-- ============================================================ Allgemein -->
+            <div class="pn-panel" data-panel="general">
+                <div class="checkboxContainer">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="Enabled" class="emby-checkbox" />
+                        <span>Benachrichtigungen einschalten (Hauptschalter)</span>
+                    </label>
+                </div>
+
+                <h3>Apps</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="SendToStreamyfin" class="emby-checkbox" />
+                        <span>An Streamyfin-Geräte senden</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Tipp: Im Streamyfin-Plugin „Item Added“ ausschalten, sonst kommen Nachrichten doppelt.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="SendToJellyTv" class="emby-checkbox" />
+                        <span>An JellyTV-Geräte senden</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Tipp: Im JellyTV-Plugin „Item Added“ ausschalten, sonst kommen Nachrichten doppelt.
+                        Bei JellyTV öffnet ein Tipp auf die Nachricht nur die App.</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="DelaySeconds">Wartezeit nach neuem Inhalt (Sekunden)</label>
+                    <input is="emby-input" type="number" id="DelaySeconds" min="5" />
+                    <div class="fieldDescription">Kommen mehrere Folgen kurz nacheinander, gibt es eine Nachricht für alle. Gibt Jellyfin auch Zeit, die Metadaten zu laden.</div>
+                </div>
+
+                <h3>Benutzer</h3>
+                <p class="pn-muted">Angehakte Benutzer bekommen gar keine Benachrichtigungen.</p>
+                <div id="PnUsers" class="pn-users"></div>
+            </div>
+
+            <!-- ============================================================ Neue Folgen -->
+            <div class="pn-panel" data-panel="episodes" hidden>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="EpisodeAlertsEnabled" class="emby-checkbox" />
+                        <span>Bei neuen Folgen von Serien benachrichtigen, die der Benutzer schaut</span>
+                    </label>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="Mode">Wann gilt eine Serie als „verfolgt“?</label>
+                    <select is="emby-select" id="Mode" class="emby-select-withcolor emby-select">
+                        <option value="CaughtUp">Nur wenn der Benutzer auf dem aktuellen Stand ist (die neue Folge ist seine nächste)</option>
+                        <option value="AnyProgress">Sobald der Benutzer irgendeine frühere Folge gesehen hat</option>
+                    </select>
+                    <div class="fieldDescription">
+                        Beispiel: Du hast NCIS bis S07E06 geschaut. Kommt S07E07 dazu, bekommst du in beiden Fällen eine
+                        Nachricht. Bist du erst bei S03E02, bekommst du sie nur mit der zweiten Option.
+                    </div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MaxDaysSinceLastWatched">Zuletzt geschaut vor höchstens (Tage)</label>
+                    <input is="emby-input" type="number" id="MaxDaysSinceLastWatched" min="0" />
+                    <div class="fieldDescription">0 = egal, wie lange es her ist (empfohlen: neue Staffeln und Anime-Pausen können Jahre dauern).</div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="NewSeasonIgnoresDayLimit" class="emby-checkbox" />
+                        <span>Neue Staffeln immer melden, auch wenn das Tage-Limit überschritten ist</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">
+                        Nur wichtig, wenn oben ein Limit eingestellt ist. Animes, die in Jellyfin als eine einzige Staffel
+                        einsortiert sind, haben keine „neue Staffel“.
+                    </div>
+                </div>
+
+                <div class="checkboxContainer">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="IncludeSpecials" class="emby-checkbox" />
+                        <span>Auch bei neuen Specials (Staffel 0) benachrichtigen</span>
+                    </label>
+                </div>
+
+                <h3>Text</h3>
+                <p class="pn-muted">Platzhalter: <code>{series}</code>, <code>{title}</code> (Folgentitel),
+                   <code>{code}</code> (S07E07), <code>{season}</code>, <code>{episode}</code>,
+                   <code>{count}</code> (Anzahl), <code>{lastCode}</code> (letzte neue Folge).</p>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="TitleTemplate">Titel</label>
+                    <input is="emby-input" type="text" id="TitleTemplate" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="BodySingleTemplate">Text bei einer neuen Folge</label>
+                    <input is="emby-input" type="text" id="BodySingleTemplate" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="BodyMultipleTemplate">Text bei mehreren neuen Folgen</label>
+                    <input is="emby-input" type="text" id="BodyMultipleTemplate" />
+                </div>
+            </div>
+
+            <!-- ============================================================ Seerr -->
+            <div class="pn-panel" data-panel="seerr" hidden>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="SeerrEnabled" class="emby-checkbox" />
+                        <span>Benutzer benachrichtigen, wenn ihre Seerr-Anfrage verfügbar ist</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">
+                        Kommt ein Film oder eine Folge in Jellyfin an, fragt das Plugin bei Seerr nach, wer ihn angefragt hat,
+                        und schickt genau dieser Person eine Nachricht. Bei Serien einmal pro angefragter Staffel, sobald
+                        die ersten Folgen da sind. Wer eine Staffel angefragt hat und die Serie auch schaut, bekommt nur
+                        die Anfrage-Nachricht. Ein Webhook in Seerr ist nicht nötig.
+                    </div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SeerrUrl">Seerr-Adresse</label>
+                    <input is="emby-input" type="text" id="SeerrUrl" placeholder="http://192.168.1.10:5055" />
+                    <div class="fieldDescription">So, wie der Jellyfin-Server Seerr erreicht.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SeerrApiKey">API-Schlüssel</label>
+                    <input is="emby-input" type="password" id="SeerrApiKey" autocomplete="off" />
+                    <div class="fieldDescription">In Seerr unter Einstellungen → Allgemein.</div>
+                </div>
+                <div class="pn-actions">
+                    <button is="emby-button" type="button" id="PnSeerrTest" class="raised emby-button"><span>Verbindung testen</span></button>
+                </div>
+                <div id="PnSeerrResult" class="pn-muted" style="margin:.6em 0 1em"></div>
+
+                <h3>Weitere Seerr-Nachrichten</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="RequestStatusEnabled" class="emby-checkbox" />
+                        <span>Melden, wenn eine Anfrage genehmigt oder abgelehnt wird</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Die Person, die angefragt hat, bekommt Bescheid. Eigene Anfragen von Administratoren, die sich selbst genehmigen, zählen nicht.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="AdminNewRequestsEnabled" class="emby-checkbox" />
+                        <span>Administratoren über neue Anfragen informieren</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Jeder Administrator bekommt eine Nachricht, wenn jemand anderes etwas anfragt; ein Tipp öffnet die Anfrage in der App.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="WatchlistEnabled" class="emby-checkbox" />
+                        <span>Melden, wenn ein Titel von der Watchlist da ist</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Kommt ein Film oder eine Serie in Jellyfin an, die auf jemandes Seerr-Watchlist steht, bekommt diese Person einmal Bescheid.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SeerrPollMinutes">Seerr alle … Minuten nach geänderten Anfragen fragen</label>
+                    <input is="emby-input" type="number" id="SeerrPollMinutes" min="1" max="60" />
+                    <div class="fieldDescription">Jeder Nutzer kann jede Art in der App unter Benachrichtigungen für sich ausschalten.</div>
+                </div>
+
+                <h3>Text bei Filmen</h3>
+                <p class="pn-muted">Platzhalter: <code>{title}</code>, <code>{year}</code>.</p>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="RequestMovieTitleTemplate">Titel</label>
+                    <input is="emby-input" type="text" id="RequestMovieTitleTemplate" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="RequestMovieBodyTemplate">Text</label>
+                    <input is="emby-input" type="text" id="RequestMovieBodyTemplate" />
+                </div>
+
+                <h3>Text bei Serien</h3>
+                <p class="pn-muted">Platzhalter: <code>{series}</code>, <code>{seasons}</code> („Staffel 2“ / „Staffeln 1, 2 und 3“),
+                   <code>{count}</code> (Anzahl Folgen), <code>{code}</code> (erste Folge), <code>{title}</code> (deren Titel).</p>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="RequestSeriesTitleTemplate">Titel</label>
+                    <input is="emby-input" type="text" id="RequestSeriesTitleTemplate" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="RequestSeriesBodyTemplate">Text</label>
+                    <input is="emby-input" type="text" id="RequestSeriesBodyTemplate" />
+                </div>
+            </div>
+
+            <!-- ============================================================ Verlauf -->
+            <div class="pn-panel" data-panel="history" hidden>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="HistoryDays">Verlauf aufheben (Tage)</label>
+                    <input is="emby-input" type="number" id="HistoryDays" min="1" />
+                    <div class="fieldDescription">Ältere Einträge werden automatisch gelöscht.</div>
+                </div>
+                <div class="pn-row">
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="PnHistoryUser">Benutzer</label>
+                        <select is="emby-select" id="PnHistoryUser" class="emby-select-withcolor emby-select"></select>
+                    </div>
+                    <button is="emby-button" type="button" id="PnHistoryReload" class="raised emby-button"><span>Aktualisieren</span></button>
+                    <button is="emby-button" type="button" id="PnHistoryClear" class="raised emby-button"><span>Verlauf löschen</span></button>
+                </div>
+                <div id="PnHistory"></div>
+            </div>
+
+            <!-- ============================================================ Testen -->
+            <div class="pn-panel" data-panel="test" hidden>
+                <div class="pn-box">
+                    <h3>Test-Benachrichtigung</h3>
+                    <p class="pn-muted">Schickt eine Testnachricht an alle Geräte des Benutzers.</p>
+                    <div class="pn-row">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="PnTestUser">Benutzer</label>
+                            <select is="emby-select" id="PnTestUser" class="emby-select-withcolor emby-select"></select>
+                        </div>
+                        <button is="emby-button" type="button" id="PnTestBtn" class="raised emby-button"><span>Senden</span></button>
+                    </div>
+                    <div id="PnTestResult" class="pn-muted" style="margin-top:.6em"></div>
+                </div>
+
+                <div class="pn-box">
+                    <h3>Probelauf</h3>
+                    <p class="pn-muted">Prüft eine Folge oder einen Film so, als wäre er gerade hinzugekommen, und zeigt für jeden
+                       Benutzer, ob er benachrichtigt würde und warum. Die ID steht in der Adresse im Browser (<code>id=…</code>),
+                       du kannst auch die ganze Adresse einfügen.</p>
+                    <div class="pn-row">
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="PnItemId">Folgen- oder Film-ID</label>
+                            <input is="emby-input" type="text" id="PnItemId" />
+                        </div>
+                        <button is="emby-button" type="button" id="PnSimBtn" class="raised emby-button"><span>Prüfen</span></button>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="PnSimSend" class="emby-checkbox" />
+                            <span>Benachrichtigungen dabei wirklich senden</span>
+                        </label>
+                    </div>
+                    <div id="PnSimResult"></div>
+                </div>
+            </div>
+
+            <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                <span>Speichern</span>
+            </button>
+        </form>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = 'a7c3e9f2-5b1d-4e8a-9c6f-2d4b8e1f7a35';
+            var page = document.querySelector('#PushNotificationsConfigPage');
+            var textFields = ['MaxDaysSinceLastWatched', 'DelaySeconds', 'HistoryDays', 'TitleTemplate', 'BodySingleTemplate', 'BodyMultipleTemplate',
+                'SeerrUrl', 'SeerrApiKey', 'RequestMovieTitleTemplate', 'RequestMovieBodyTemplate', 'RequestSeriesTitleTemplate', 'RequestSeriesBodyTemplate', 'SeerrPollMinutes'];
+            var checkFields = { Enabled: true, SendToStreamyfin: true, SendToJellyTv: true, EpisodeAlertsEnabled: true, NewSeasonIgnoresDayLimit: true, IncludeSpecials: false, SeerrEnabled: false, RequestStatusEnabled: true, AdminNewRequestsEnabled: true, WatchlistEnabled: true };
+            var kindNames = { Episode: 'Neue Folge', Request: 'Anfrage', RequestApproved: 'Genehmigt', RequestDeclined: 'Abgelehnt', NewRequest: 'Neue Anfrage', Watchlist: 'Watchlist', Test: 'Test' };
+            var status = null;
+
+            function $(sel) { return page.querySelector(sel); }
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+            function pick(o, name) { return o[name] != null ? o[name] : o[name.charAt(0).toLowerCase() + name.slice(1)]; }
+            function api(method, path, body) {
+                var opts = { type: method, url: ApiClient.getUrl('PushNotifications/' + path), dataType: 'json' };
+                if (body) { opts.data = JSON.stringify(body); opts.contentType = 'application/json'; }
+                return ApiClient.ajax(opts);
+            }
+            function normId(id) { return String(id || '').replace(/-/g, '').toLowerCase(); }
+
+            page.querySelectorAll('.pn-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    page.querySelectorAll('.pn-tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
+                    page.querySelectorAll('.pn-panel').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== tab.getAttribute('data-tab'); });
+                    if (tab.getAttribute('data-tab') === 'history') { loadHistory(); }
+                });
+            });
+
+            function renderStatus() {
+                var el = $('#PnStatus');
+                if (!status) { el.innerHTML = '<span class="pn-warn">Status konnte nicht geladen werden.</span>'; return; }
+                function line(name, version, total, key) {
+                    if (!version) { return '<span class="pn-warn">' + name + '-Plugin nicht installiert oder nicht aktiv.</span>'; }
+                    var withDevices = status.users.filter(function (u) { return u[key] > 0; });
+                    return '<span class="pn-ok">' + name + '-Plugin ' + esc(version) + ' gefunden.</span> ' + total + ' Gerät(e) registriert'
+                        + (withDevices.length ? ' (' + withDevices.map(function (u) { return esc(u.name) + ': ' + u[key]; }).join(', ') + ').' : '.');
+                }
+                el.innerHTML = line('Streamyfin', status.streamyfinVersion, status.totalDevices, 'devices') + '<br>'
+                    + line('JellyTV', status.jellyTvVersion, status.totalJellyTvDevices, 'jellyTvDevices')
+                    + (!status.streamyfinVersion && !status.jellyTvVersion ? '<br>Ohne eines der beiden kann dieses Plugin nichts senden.' : '')
+                    + (status.totalDevices + status.totalJellyTvDevices === 0
+                        ? '<br><span class="pn-warn">Noch kein Gerät:</span> In der App Benachrichtigungen erlauben.' : '');
+            }
+
+            function deviceText(u) {
+                var parts = [u.devices + ' Streamyfin'];
+                if (status && status.jellyTvVersion) { parts.push(u.jellyTvDevices + ' JellyTV'); }
+                return parts.join(', ');
+            }
+
+            function renderUsers(excluded) {
+                var ex = (excluded || []).map(normId);
+                var users = status ? status.users : [];
+                $('#PnUsers').innerHTML = users.map(function (u) {
+                    return '<label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" class="emby-checkbox pn-user" data-id="' + esc(u.id) + '"'
+                        + (ex.indexOf(normId(u.id)) >= 0 ? ' checked' : '') + ' /><span>' + esc(u.name)
+                        + ' <span class="pn-muted">(Geräte: ' + deviceText(u) + ')</span></span></label>';
+                }).join('') || '<span class="pn-muted">Keine Benutzer.</span>';
+                $('#PnTestUser').innerHTML = users.map(function (u) {
+                    return '<option value="' + esc(u.id) + '">' + esc(u.name) + ' (' + deviceText(u) + ')</option>';
+                }).join('');
+                $('#PnHistoryUser').innerHTML = '<option value="">Alle</option>' + users.map(function (u) {
+                    return '<option value="' + esc(u.id) + '">' + esc(u.name) + '</option>';
+                }).join('');
+            }
+
+            function load() {
+                Dashboard.showLoadingMsg();
+                Promise.all([
+                    ApiClient.getPluginConfiguration(pluginId),
+                    api('GET', 'Status').catch(function () { return null; })
+                ]).then(function (r) {
+                    var config = r[0];
+                    status = r[1];
+                    Object.keys(checkFields).forEach(function (f) { $('#' + f).checked = config[f] == null ? checkFields[f] : !!config[f]; });
+                    $('#Mode').value = (config.Mode === 1 || config.Mode === 'AnyProgress') ? 'AnyProgress' : 'CaughtUp';
+                    textFields.forEach(function (f) { $('#' + f).value = config[f] == null ? '' : config[f]; });
+                    renderStatus();
+                    renderUsers(config.ExcludedUserIds);
+                    Dashboard.hideLoadingMsg();
+                });
+            }
+
+            $('#PushNotificationsConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    Object.keys(checkFields).forEach(function (f) { config[f] = $('#' + f).checked; });
+                    config.Mode = $('#Mode').value;
+                    textFields.forEach(function (f) { config[f] = $('#' + f).value; });
+                    config.MaxDaysSinceLastWatched = parseInt($('#MaxDaysSinceLastWatched').value, 10) || 0;
+                    config.DelaySeconds = Math.max(5, parseInt($('#DelaySeconds').value, 10) || 120);
+                    config.HistoryDays = Math.max(1, parseInt($('#HistoryDays').value, 10) || 30);
+                    config.SeerrPollMinutes = Math.min(60, Math.max(1, parseInt($('#SeerrPollMinutes').value, 10) || 5));
+                    config.SeerrUrl = config.SeerrUrl.trim();
+                    config.SeerrApiKey = config.SeerrApiKey.trim();
+                    config.ExcludedUserIds = Array.prototype.filter.call(page.querySelectorAll('.pn-user'), function (c) { return c.checked; })
+                        .map(function (c) { return c.getAttribute('data-id'); });
+                    return ApiClient.updatePluginConfiguration(pluginId, config);
+                }).then(function (result) {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                });
+                return false;
+            });
+
+            $('#PnSeerrTest').addEventListener('click', function () {
+                $('#PnSeerrResult').textContent = 'Wird geprüft…';
+                api('POST', 'Seerr/Test', { Url: $('#SeerrUrl').value.trim(), ApiKey: $('#SeerrApiKey').value.trim() }).then(function (r) {
+                    $('#PnSeerrResult').innerHTML = '<span class="' + (r.ok ? 'pn-ok' : 'pn-warn') + '">' + esc(r.message) + '</span>';
+                }, function () { $('#PnSeerrResult').innerHTML = '<span class="pn-warn">Test fehlgeschlagen, siehe Server-Log.</span>'; });
+            });
+
+            function loadHistory() {
+                var userId = $('#PnHistoryUser').value;
+                $('#PnHistory').innerHTML = '<p class="pn-muted">Wird geladen…</p>';
+                api('GET', 'History' + (userId ? '?userId=' + encodeURIComponent(userId) : '')).then(function (entries) {
+                    if (!entries || !entries.length) { $('#PnHistory').innerHTML = '<p class="pn-muted">Noch keine Benachrichtigungen.</p>'; return; }
+                    var rows = entries.map(function (e) {
+                        var kind = pick(e, 'Kind');
+                        var when = new Date(pick(e, 'Time'));
+                        var apps = [];
+                        if (pick(e, 'StreamyfinDevices')) { apps.push('Streamyfin ' + pick(e, 'StreamyfinDelivered') + '/' + pick(e, 'StreamyfinDevices')); }
+                        if (pick(e, 'JellyTvDevices')) { apps.push('JellyTV ' + (pick(e, 'JellyTvSent') ? '✓' : '✗')); }
+                        return '<tr><td class="pn-nowrap">' + esc(when.toLocaleDateString()) + '<br>' + esc(when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+                            + '</td><td>' + esc(pick(e, 'User')) + '</td><td><span class="pn-kind ' + esc(kind) + '">' + esc(kindNames[kind] || kind) + '</span></td><td><strong>'
+                            + esc(pick(e, 'Title')) + '</strong><br>' + esc(pick(e, 'Body')) + '</td><td class="pn-nowrap">' + esc(apps.join(', ')) + '</td></tr>';
+                    }).join('');
+                    $('#PnHistory').innerHTML = '<div class="pn-table-wrap"><table><thead><tr><th>Wann</th><th>Benutzer</th><th>Art</th><th>Nachricht</th><th>Zugestellt</th></tr></thead><tbody>'
+                        + rows + '</tbody></table></div><p class="pn-muted">' + entries.length + ' Einträge</p>';
+                }, function () { $('#PnHistory').innerHTML = '<p class="pn-warn">Verlauf konnte nicht geladen werden.</p>'; });
+            }
+
+            $('#PnHistoryUser').addEventListener('change', loadHistory);
+            $('#PnHistoryReload').addEventListener('click', loadHistory);
+            $('#PnHistoryClear').addEventListener('click', function () {
+                if (!window.confirm('Den ganzen Verlauf löschen?')) { return; }
+                ApiClient.ajax({ type: 'DELETE', url: ApiClient.getUrl('PushNotifications/History') }).then(loadHistory, loadHistory);
+            });
+
+            $('#PnTestBtn').addEventListener('click', function () {
+                var userId = $('#PnTestUser').value;
+                if (!userId) { return; }
+                $('#PnTestResult').textContent = 'Wird gesendet…';
+                api('POST', 'Test?userId=' + encodeURIComponent(userId)).then(function (r) {
+                    if (!r.devices && !r.jellyTvDevices) {
+                        $('#PnTestResult').textContent = 'Dieser Benutzer hat kein Gerät mit Streamyfin- oder JellyTV-Benachrichtigungen.';
+                        return;
+                    }
+                    var parts = [];
+                    if (r.devices) { parts.push('Streamyfin: an ' + r.reached + ' von ' + r.devices + ' Gerät(en) zugestellt'); }
+                    if (r.jellyTvDevices) { parts.push('JellyTV: ' + (r.jellyTvSent ? 'an ' + r.jellyTvDevices + ' Gerät(e) übergeben' : 'Senden fehlgeschlagen, siehe Server-Log')); }
+                    $('#PnTestResult').textContent = parts.join(' · ');
+                }, function () { $('#PnTestResult').textContent = 'Senden fehlgeschlagen, siehe Server-Log.'; });
+            });
+
+            $('#PnSimBtn').addEventListener('click', function () {
+                var raw = $('#PnItemId').value.trim();
+                var m = raw.match(/[0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}/);
+                var id = m ? m[0] : raw;
+                if (!id) { return; }
+                var send = $('#PnSimSend').checked;
+                $('#PnSimResult').innerHTML = '<p class="pn-muted">Wird geprüft…</p>';
+                api('POST', 'Simulate?itemId=' + encodeURIComponent(id) + '&send=' + send).then(function (r) {
+                    var item = pick(r, 'Item');
+                    if (!item) { $('#PnSimResult').innerHTML = '<p class="pn-warn">Nicht gefunden.</p>'; return; }
+                    var rows = (pick(r, 'Users') || []).map(function (u) {
+                        var title = pick(u, 'Title');
+                        var text = title ? '<strong>' + esc(title) + '</strong><br>' + esc(pick(u, 'Body')) : '';
+                        var kind = pick(u, 'Kind');
+                        return '<tr><td>' + esc(pick(u, 'User')) + '</td><td>' + (pick(u, 'Notify') ? '<span class="pn-ok">ja</span>' : 'nein')
+                            + (kind ? '<br><span class="pn-muted">' + esc(kind) + '</span>' : '') + '</td><td>'
+                            + esc(pick(u, 'Reason')) + '</td><td>' + text + '</td></tr>';
+                    }).join('');
+                    var seerr = pick(r, 'Seerr');
+                    $('#PnSimResult').innerHTML = '<p><strong>' + esc(item) + '</strong> ' + esc((pick(r, 'Episodes') || []).join(', '))
+                        + (send ? ' – Streamyfin: ' + pick(r, 'DevicesReached') + ' Gerät(e), JellyTV: ' + pick(r, 'JellyTvUsersReached') + ' Benutzer' : ' – Probelauf, nichts gesendet') + '</p>'
+                        + (seerr ? '<p class="pn-muted">Seerr: ' + esc(seerr) + '</p>' : '')
+                        + (rows ? '<div class="pn-table-wrap"><table><thead><tr><th>Benutzer</th><th>Nachricht</th><th>Grund</th><th>Text</th></tr></thead><tbody>'
+                        + rows + '</tbody></table></div>' : '<p class="pn-muted">Niemand würde benachrichtigt.</p>');
+                }, function () { $('#PnSimResult').innerHTML = '<p class="pn-warn">Keine Folge und kein Film mit dieser ID gefunden.</p>'; });
+            });
+
+            page.addEventListener('pageshow', load);
+        })();
+    </script>
+</div>
+</body>
+</html>

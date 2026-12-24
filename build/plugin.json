@@ -1,0 +1,10 @@
+{
+  "slug": "push-notifications",
+  "folder": "PushNotifications",
+  "project": "src/Jellyfin.Plugin.PushNotifications/Jellyfin.Plugin.PushNotifications.csproj",
+  "meta": "src/Jellyfin.Plugin.PushNotifications/meta.json",
+  "files": [
+    "Jellyfin.Plugin.PushNotifications.dll",
+    "Jellyfin.Plugin.PushNotifications.pdb"
+  ]
+}
