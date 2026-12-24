@@ -3,6 +3,14 @@
     "guid": "a7c3e9f2-5b1d-4e8a-9c6f-2d4b8e1f7a35",
     "versions": [
       {
+        "version": "2.3.0.0",
+        "changelog": "Reads devices through the stable JellyMax Core bridge when present, with the old reflection as fallback.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/zerso0408/jellyfin-plugin-push-notifications/releases/download/v2.3.0.0/push-notifications_2.3.0.0.zip",
+        "checksum": "11e0eaa943b9d5ad805c65305c9d76be",
+        "timestamp": "2026-12-24T10:05:59Z"
+      },
+      {
         "version": "2.2.1.0",
         "changelog": "Sends each Expo project (Streamyfin, JellyMax) in its own request, so a person with both apps gets the notification on every device.",
         "targetAbi": "12.0.0.0",
