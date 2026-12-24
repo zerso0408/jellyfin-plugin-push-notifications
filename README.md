@@ -1,6 +1,6 @@
 # Push Notifications (Jellyfin-Plugin)
 
-Push-Benachrichtigungen an die **Streamyfin-App** und die **JellyTV-App**:
+Push-Benachrichtigungen an die **JellyMax-/Streamyfin-App** und die **JellyTV-App**:
 
 1. **Neue Folgen** von Serien, die du schaust, so wie bei Plex:
    > Du schaust NCIS bis S07E06. Zwei Wochen später kommt S07E07 auf den Server, und du bekommst
@@ -11,7 +11,7 @@ Push-Benachrichtigungen an die **Streamyfin-App** und die **JellyTV-App**:
    Einträge werden nach 30 Tagen automatisch gelöscht.
 
 * Ziel: **Jellyfin 12.0** (ABI `12.0.0.0`), **.NET 10**
-* Benötigt: das **Streamyfin-Plugin** und/oder das **JellyTV-Plugin** (gebaut gegen 0.8.0.0) auf dem
+* Benötigt: **JellyMax Core** (oder das offizielle Streamyfin-Plugin) und/oder das **JellyTV-Plugin** (gebaut gegen 0.8.0.0) auf dem
   Server, und die passende App mit erlaubten Benachrichtigungen. Für Anfragen: **Seerr**
   (Jellyseerr / Overseerr) mit API-Schlüssel.
 
@@ -53,14 +53,14 @@ das nicht, durchsucht es die Anfrageliste (`/api/v1/request`). Abgelehnte Anfrag
 
 ## Apps
 
-### Streamyfin
+### JellyMax und Streamyfin
 
-Die Streamyfin-App meldet ihren Push-Token beim Streamyfin-Plugin an, mit der Jellyfin-Benutzer-ID.
-Dieses Plugin liest die Tokens per Reflection und schickt die Nachricht wie das Streamyfin-Plugin
-selbst über Expos Push-Dienst. Die Daten (`id`, `seriesId`, `seasonIndex`, `type`) sind dieselben,
+Die App (Streamyfin oder JellyMax) meldet ihren Push-Token beim Streamyfin-Plugin bzw. JellyMax Core an, mit der Jellyfin-Benutzer-ID.
+Dieses Plugin liest die Tokens über die feste Schnittstelle `JellyMaxBridge` von JellyMax Core (beim offiziellen
+Plugin per Reflection auf dessen Datenbank) und schickt die Nachricht wie das Streamyfin-Plugin selbst über Expos Push-Dienst. Die Daten (`id`, `seriesId`, `seasonIndex`, `type`) sind dieselben,
 daher öffnet ein Tipp die Folge bzw. den Film.
 
-> Schalte im Streamyfin-Plugin unter *Notifications* **Item Added** aus, sonst kommen Nachrichten doppelt.
+> Schalte in JellyMax Core bzw. im Streamyfin-Plugin unter *Notifications* **Item Added** und **Awaited Title** aus, sonst kommen Nachrichten doppelt.
 
 ### JellyTV
 
